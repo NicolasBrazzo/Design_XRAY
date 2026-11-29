@@ -2,7 +2,7 @@
 
 Paste the address of a public web page and see the colors it is actually made of: every background, text and border color used by its visible elements, counted and ranked.
 
-**Live demo:** _coming soon_
+**Live demo:** (https://designxray.up.railway.app/)
 
 ![Results for python.org: three bands show the background, text and border palettes at a glance, followed by a grid of swatches with hex values and counts](docs/screenshots/results.png)
 
