@@ -17,7 +17,7 @@ if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PRO
 const CLIENT_DIST = path.join(import.meta.dirname, '../client/dist')
 
 // Every analysis launches its own Chromium (~100–200 MB of RAM): past this limit, new requests get 503.
-const MAX_RUNNING_ANALYSES = 2
+const MAX_RUNNING_ANALYSES = 1
 let runningAnalyses = 0
 
 // HTTP status for every error code (engine codes + the ones added here).

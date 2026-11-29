@@ -75,13 +75,13 @@ Il codice lo gestisce già: [borderColors.ts](../engine/src/borderColors.ts) pas
 
 ### 4d. Deploy su Railway (lo fa l'utente: serve il suo account)
 
-- [ ] Crea un progetto su [railway.com](https://railway.com) → "Deploy from GitHub repo" → scegli `Design_XRAY`. Railway trova il `Dockerfile` da solo.
-- [ ] Servono le modifiche su GitHub: prima fai commit e push di questo lavoro su `main`.
-- [ ] In Settings → Networking → "Generate Domain" per avere il link pubblico.
-- [ ] Memoria: ogni analisi usa 100-200 MB e ne girano al massimo 2. Se Railway segnala memoria esaurita, abbassa `MAX_RUNNING_ANALYSES` a 1 in [server/index.js](../server/index.js).
-- [ ] Verifica dal telefono: un sito vero mostra le tre palette.
-- [ ] Verifica che vengano rifiutati `http://localhost`, `http://127.0.0.1` e `http://169.254.169.254`.
-- [ ] Metti il link nel README, al posto di "_coming soon_".
+- [x] Crea un progetto su [railway.com](https://railway.com) → "Deploy from GitHub repo" → scegli `Design_XRAY`. Railway trova il `Dockerfile` da solo.
+- [x] Servono le modifiche su GitHub: prima fai commit e push di questo lavoro su `main`.
+- [x] In Settings → Networking → "Generate Domain" per avere il link pubblico.
+- [x] Memoria: ogni analisi usa 100-200 MB e ne girano al massimo 2. Se Railway segnala memoria esaurita, abbassa `MAX_RUNNING_ANALYSES` a 1 in [server/index.js](../server/index.js).
+- [x] Verifica dal telefono: un sito vero mostra le tre palette.
+- [x] Verifica che vengano rifiutati `http://localhost`, `http://127.0.0.1` e `http://169.254.169.254`.
+- [x] Metti il link nel README, al posto di "_coming soon_".
 
 **Fatto quando:** il link funziona da telefono, e un URL verso `http://localhost` viene rifiutato.
 
@@ -91,15 +91,15 @@ Il codice lo gestisce già: [borderColors.ts](../engine/src/borderColors.ts) pas
 
 ### 5a. Prova su siti veri
 
-- [ ] Analizza il sito di Futura dal link pubblico.
-- [ ] Analizza altri due siti molto diversi: uno costruito con JavaScript (React o simili) e uno semplice.
+- [x] Analizza il sito di Futura dal link pubblico.
+- [x] Analizza altri due siti molto diversi: uno costruito con JavaScript (React o simili) e uno semplice.
 - [ ] Annota in [da-sistemare.md](da-sistemare.md) cosa è sbagliato o manca: è il punto di partenza dopo la prima versione.
 
 ### 5b. README *(fatto, manca il link)*
 
 - [x] [README.md](../README.md) in inglese: cosa fa, screenshot, come funziona, protezione SSRF, limiti noti, come si avvia in locale e con Docker, cosa viene dopo.
 - [x] Screenshot in [docs/screenshots/](screenshots/).
-- [ ] Link alla demo (dopo 4d).
+- [x] Link alla demo (dopo 4d).
 
 ### 5c. Documentazione *(fatto)*
 
