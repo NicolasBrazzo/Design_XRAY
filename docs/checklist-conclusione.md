@@ -1,6 +1,6 @@
 # Design XRAY: checklist per chiudere la prima versione
 
-> Le tappe ancora aperte di [roadmap-prima-versione.md](roadmap-prima-versione.md), divise in passi piccoli. Dal 28 novembre 2026 il codice lo scrive Claude; i punti 1-4c sono fatti, restano il deploy e la prova sui siti veri.
+> Le ultime tappe di [roadmap-prima-versione.md](roadmap-prima-versione.md), divise in passi piccoli. Dal 28 novembre 2026 il codice lo scrive Claude; i punti 1-4 sono fatti e la prima versione è online; restano le voci ancora aperte del punto 5.
 >
 > **Finito quando:** un link pubblico analizza un URL e mostra le tre palette, lo hai provato sul sito di Futura, il README ha screenshot e limiti.
 
@@ -78,7 +78,7 @@ Il codice lo gestisce già: [borderColors.ts](../engine/src/borderColors.ts) pas
 - [x] Crea un progetto su [railway.com](https://railway.com) → "Deploy from GitHub repo" → scegli `Design_XRAY`. Railway trova il `Dockerfile` da solo.
 - [x] Servono le modifiche su GitHub: prima fai commit e push di questo lavoro su `main`.
 - [x] In Settings → Networking → "Generate Domain" per avere il link pubblico.
-- [x] Memoria: ogni analisi usa 100-200 MB e ne girano al massimo 2. Se Railway segnala memoria esaurita, abbassa `MAX_RUNNING_ANALYSES` a 1 in [server/index.js](../server/index.js).
+- [x] Memoria: ogni analisi usa 100-200 MB e ne gira al massimo 1 (`MAX_RUNNING_ANALYSES` in [server/index.js](../server/index.js)).
 - [x] Verifica dal telefono: un sito vero mostra le tre palette.
 - [x] Verifica che vengano rifiutati `http://localhost`, `http://127.0.0.1` e `http://169.254.169.254`.
 - [x] Metti il link nel README, al posto di "_coming soon_".
@@ -95,7 +95,7 @@ Il codice lo gestisce già: [borderColors.ts](../engine/src/borderColors.ts) pas
 - [x] Analizza altri due siti molto diversi: uno costruito con JavaScript (React o simili) e uno semplice.
 - [ ] Annota in [da-sistemare.md](da-sistemare.md) cosa è sbagliato o manca: è il punto di partenza dopo la prima versione.
 
-### 5b. README *(fatto, manca il link)*
+### 5b. README *(fatto)*
 
 - [x] [README.md](../README.md) in inglese: cosa fa, screenshot, come funziona, protezione SSRF, limiti noti, come si avvia in locale e con Docker, cosa viene dopo.
 - [x] Screenshot in [docs/screenshots/](screenshots/).

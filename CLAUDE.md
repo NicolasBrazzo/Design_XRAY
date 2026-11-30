@@ -6,7 +6,7 @@ Il progetto completo (logica, pipeline, roadmap) è in [docs/brief.md](docs/brie
 
 ## Stato attuale
 
-- Fase: **prima versione online**. Fatti: conteggio di sfondi, testo e bordi, `analyzeUrl`, `POST /api/analyze` con limite per IP, proxy SSRF dentro il browser, design della pagina (in inglese), Dockerfile, README. Mancano il deploy su Railway e la prova sul sito di Futura. I passi sono in [docs/checklist-conclusione.md](docs/checklist-conclusione.md).
+- Fase: **prima versione online**. Fatti: conteggio di sfondi, testo e bordi, `analyzeUrl`, `POST /api/analyze` con limite per IP, proxy SSRF dentro il browser, design della pagina (in inglese), Dockerfile, README, deploy su Railway (https://designxray.up.railway.app/), prova sul sito di Futura e su altri due siti. I passi sono in [docs/checklist-conclusione.md](docs/checklist-conclusione.md).
 - Si lavora in verticale: ogni nuova proprietà è finita solo quando si vede nel report. Il quaderno in `docs/lab/` si usa solo per i problemi difficili.
 - Le roadmap finite, il piano completo (M0–M6) e le note di M0 generate con l'AI sono stati rimossi: restano nella cronologia di git. La logica del progetto è in `docs/brief.md`.
 - Dal 28 novembre 2026 il codice lo scrive Claude: l'utente ha capito le basi e vuole chiudere in fretta la prima versione per passare al prossimo progetto. L'utente decide e rivede; il quaderno e le verifiche a voce non servono più.

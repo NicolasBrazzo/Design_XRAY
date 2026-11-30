@@ -2,7 +2,7 @@
 
 Paste the address of a public web page and see the colors it is actually made of: every background, text and border color used by its visible elements, counted and ranked.
 
-**Live demo:** (https://designxray.up.railway.app/)
+**Live demo:** [designxray.up.railway.app](https://designxray.up.railway.app/)
 
 ![Results for python.org: three bands show the background, text and border palettes at a glance, followed by a grid of swatches with hex values and counts](docs/screenshots/results.png)
 
@@ -17,7 +17,7 @@ URL field (React) ──▶ POST /api/analyze (Express) ──▶ engine (Playwr
 ```
 
 1. **Client** (`client/`, React + Vite + Tailwind): sends the URL and shows the loading, error and result states.
-2. **Server** (`server/`, Express): validates the URL, refuses internal addresses, limits each IP to 10 analyses every 10 minutes and runs at most 2 analyses at once (each one launches its own browser). It also serves the built client.
+2. **Server** (`server/`, Express): validates the URL, refuses internal addresses, limits each IP to 10 analyses every 10 minutes and runs at most 1 analysis at once (each one launches its own browser). It also serves the built client.
 3. **Engine** (`engine/`, TypeScript run directly by Node): `analyzeUrl(url)` opens the page in headless Chromium, reads `getComputedStyle` for every visible element and counts colors:
    - **backgrounds:** elements with a solid `background-color`;
    - **text:** only elements that contain text themselves, so inherited colors are not counted again on every container;

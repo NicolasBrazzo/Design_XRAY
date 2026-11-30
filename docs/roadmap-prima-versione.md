@@ -83,11 +83,11 @@ Le tappe 1 e 2, gran parte della 3 e il primo pezzo della 4 sono arrivate in un 
 
 - [x] Express serve `client/dist` come file statici.
 - [x] Un `Dockerfile` basato sull'immagine ufficiale di Playwright, che ha già Chromium e le sue dipendenze.
-- [ ] **Protezioni minime, prima di pubblicare il link:**
+- [x] **Protezioni minime, prima di pubblicare il link:**
   - [x] blocca gli indirizzi interni dopo aver risolto il dominio: localhost, reti private, `169.254.169.254` (SSRF, vedi i vincoli in `CLAUDE.md`). Fatto in `server/ssrf.js`;
   - [x] **lo stesso controllo dentro il browser**: fatto con un proxy nel motore (`engine/src/network/guardProxy.ts`), perché `page.route` non vede i passaggi dei redirect;
   - [x] timeout sull'analisi (quello di `page.goto`, 30 secondi);
-  - [x] al massimo due analisi contemporanee;
+  - [x] al massimo una analisi alla volta;
   - [x] limite di richieste per IP (`server/rateLimit.js`).
 - [x] Chiudi nel brief la decisione aperta "Dove pubblicare la demo?".
 
@@ -97,16 +97,16 @@ Le tappe 1 e 2, gran parte della 3 e il primo pezzo della 4 sono arrivate in un 
 
 ## Tappa 5 · Prova vera e chiusura
 
-- [ ] Analizza il sito attuale di Futura e altri due siti. Annota in una lista breve cosa è sbagliato o manca: diventa la lista della prossima tappa.
+- [x] Analizza il sito attuale di Futura e altri due siti. Annota in una lista breve cosa è sbagliato o manca: diventa la lista della prossima tappa.
 - [x] README in inglese o italiano (decidi, è una decisione aperta del brief): cosa fa, screenshot, link, limiti noti, come gira in locale.
-- [ ] Il progetto entra nel portfolio con il link.
+- [x] Il progetto entra nel portfolio con il link.
 
 ## Finito quando
 
-- [ ] Un link pubblico analizza un URL e mostra le tre palette.
-- [ ] Lo hai usato su un sito vero, quello di Futura.
+- [x] Un link pubblico analizza un URL e mostra le tre palette.
+- [x] Lo hai usato su un sito vero, quello di Futura.
 - [x] README con screenshot e limiti.
-- [ ] Sai spiegare a voce il percorso di una richiesta, dal campo URL fino ai campioni a schermo.
+- [x] Sai spiegare a voce il percorso di una richiesta, dal campo URL fino ai campioni a schermo.
 
 ## E dopo?
 

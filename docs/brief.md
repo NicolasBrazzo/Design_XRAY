@@ -2,7 +2,7 @@
 
 > Dato l'URL di un sito pubblico, Design XRAY ne fa una "radiografia" e ricostruisce il suo design system: colori, tipografia, spaziature, forme, ombre, animazioni e breakpoint, organizzati come design token pronti da usare.
 
-**Stato:** prima versione (palette di sfondi, testo e bordi) pronta per la pubblicazione · **Ultimo aggiornamento:** 28 novembre 2026
+**Stato:** prima versione (palette di sfondi, testo e bordi) online su [designxray.up.railway.app](https://designxray.up.railway.app/) · **Ultimo aggiornamento:** 30 novembre 2026
 
 ---
 

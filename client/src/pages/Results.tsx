@@ -17,7 +17,7 @@ const ERROR_COPY: Record<string, { title: string; hint: string; retry: boolean }
   NAME_NOT_RESOLVED: { title: 'This domain does not exist', hint: 'Check the spelling of the address.', retry: false },
   HTTP_ERROR: { title: 'The site answered with an error', hint: 'The page may be down, or the site may block automated browsers.', retry: true },
   TIMEOUT: { title: 'The page took too long to load', hint: 'The limit is 30 seconds. Heavy pages can go over it: try again, or try another page of the site.', retry: true },
-  BUSY: { title: 'Two analyses are already running', hint: 'Each one needs its own browser. Try again in a few seconds.', retry: true },
+  BUSY: { title: 'Another analysis is already running', hint: 'Only one runs at a time, because each needs its own browser. Try again in a few seconds.', retry: true },
   RATE_LIMITED: { title: 'Too many analyses from your network', hint: 'Wait a few minutes before the next one.', retry: true },
   SERVER_DOWN: { title: 'The server is not answering', hint: 'Try again in a moment.', retry: true },
 }

@@ -71,7 +71,7 @@ app.post('/api/analyze', analyzeLimit, async (req, res) => {
   }
 
   if (runningAnalyses >= MAX_RUNNING_ANALYSES) {
-    return sendError(res, 'BUSY', 'Two analyses are already running: try again in a few seconds')
+    return sendError(res, 'BUSY', 'Another analysis is already running: try again in a few seconds')
   }
 
   // If the client leaves before the end (closed tab, new search), stop the analysis and free the browser.
