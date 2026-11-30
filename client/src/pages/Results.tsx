@@ -168,7 +168,7 @@ function Exposure({ result }: { result: AnalyzeResult }) {
 function PageHeading({ url }: { url: string }) {
   return (
     <div className="pt-[5vh]">
-      <h1 className="text-5xl font-bold tracking-[-0.035em] break-words sm:text-7xl">{hostOf(url)}</h1>
+      <h1 className="text-5xl font-bold tracking-[-0.035em] wrap-break-word sm:text-7xl">{hostOf(url)}</h1>
       <a
         href={url}
         target="_blank"
