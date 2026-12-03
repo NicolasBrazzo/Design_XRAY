@@ -1,9 +1,15 @@
 import { chromium, errors, type Browser } from "playwright";
 import validateUrl from "./utils/validateUrl.ts";
-import { readBackgrounds } from "./backgrounds.ts";
-import { readTextColors } from "./textColors.ts";
-import { readBorderColors } from "./borderColors.ts";
+import { readElements } from "./readElements.ts";
+import { backgroundsOf } from "./backgrounds.ts";
+import { textColorsOf } from "./textColors.ts";
+import { borderColorsOf } from "./borderColors.ts";
 import type { ColorCount } from "./calculateColors.ts";
+import { radiiOf, type RadiusCount } from "./radii.ts";
+import { borderWidthsOf } from "./borderWidths.ts";
+import type { LengthCount } from "./countLengths.ts";
+import { shadowsOf, type ShadowReport } from "./shadows.ts";
+import { spacingOf, type SpacingReport } from "./spacing.ts";
 import { isPublicAddress, type AddressPolicy } from "./network/addresses.ts";
 import { startGuardProxy, type GuardProxy } from "./network/guardProxy.ts";
 
@@ -34,6 +40,10 @@ export interface AnalyzeResult {
   backgrounds: ColorCount[];
   textColors: ColorCount[];
   borderColors: ColorCount[];
+  radii: RadiusCount[];
+  borderWidths: LengthCount[];
+  shadows: ShadowReport;
+  spacing: SpacingReport;
 }
 
 export interface AnalyzeOptions {
@@ -100,11 +110,18 @@ export async function analyzeUrl(
       );
     }
 
+    // One read of the page; every property is computed from it in Node.
+    const elements = await readElements(page);
+
     return {
       url: page.url(),
-      backgrounds: await readBackgrounds(page),
-      textColors: await readTextColors(page),
-      borderColors: await readBorderColors(page),
+      backgrounds: backgroundsOf(elements),
+      textColors: textColorsOf(elements),
+      borderColors: borderColorsOf(elements),
+      radii: radiiOf(elements),
+      borderWidths: borderWidthsOf(elements),
+      shadows: shadowsOf(elements),
+      spacing: spacingOf(elements),
     };
   } catch (error: any) {
     // Checked first: after an abort, Playwright throws "browser has been closed", which is not the real cause.

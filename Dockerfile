@@ -24,11 +24,11 @@ COPY client/ client/
 RUN cd client && npm run build && rm -rf node_modules
 
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=8080
 # Railway (and Render) put a proxy in front of the app: one hop to trust for the client IP.
 ENV TRUST_PROXY=1
 
-EXPOSE 3000
+EXPOSE 8080
 
 # Chromium does not need root: the image ships an unprivileged user for it.
 USER pwuser

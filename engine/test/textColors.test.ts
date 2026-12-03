@@ -1,29 +1,14 @@
-import { test, before, after } from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
-import type { Browser, Page } from 'playwright'
-import { readTextColors } from '../src/textColors.ts'
+import { textColorsOf as count } from '../src/textColors.ts'
+import { useElements } from './helpers/elements.ts'
 
 // Synthetic pages with known colors: no internet, same answer every time.
 
-let browser: Browser
-
-before(async () => {
-  browser = await chromium.launch()
-})
-
-after(async () => {
-  await browser.close()
-})
+const elementsOf = useElements()
 
 async function textColorsOf(body: string) {
-  const page: Page = await browser.newPage()
-  try {
-    await page.setContent(`<html><body style="margin: 0">${body}</body></html>`)
-    return await readTextColors(page)
-  } finally {
-    await page.close()
-  }
+  return count(await elementsOf(body))
 }
 
 // A visible block with its own text and the given text color.

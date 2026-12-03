@@ -3,6 +3,9 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { analyze, ApiError } from '../api.ts'
 import type { AnalyzeResult, ColorCount } from '../types.ts'
 import ColorSection from '../components/ColorSection.tsx'
+import { BorderWidthSection, RadiusSection } from '../components/ShapeSections.tsx'
+import ShadowSection from '../components/ShadowSection.tsx'
+import SpacingSection from '../components/SpacingSection.tsx'
 
 type State =
   | { status: 'loading' }
@@ -26,7 +29,7 @@ const ERRORS_WITH_DETAILS = new Set(['HTTP_ERROR', 'UNKNOWN'])
 const UNKNOWN_ERROR = { title: 'The analysis failed', hint: 'Something unexpected went wrong. Try again.', retry: true }
 
 const LIMITS =
-  'Counts elements, not the area they cover. Semi-transparent colors are left out. Hover, focus and dark mode are not analyzed.'
+  'Counts elements, not the area they cover. Semi-transparent colors are left out. Margins set to auto count as their computed size. Hover, focus and dark mode are not analyzed.'
 
 export default function Results() {
   const [params] = useSearchParams()
@@ -111,13 +114,17 @@ function Analysis({ url, onRetry }: { url: string; onRetry: () => void }) {
       <Exposure result={result} />
 
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
-        {total} distinct {total === 1 ? 'color' : 'colors'} across the three groups. {LIMITS} Click a hex
-        value to copy it.
+        {total} distinct {total === 1 ? 'color' : 'colors'} across the three groups, then corner radius,
+        border widths, shadows and spacing. {LIMITS} Click a value to copy it.
       </p>
 
       <ColorSection title="Backgrounds" colors={result.backgrounds} unit="element" emptyText="No element has a solid background." />
       <ColorSection title="Text" colors={result.textColors} unit="text element" emptyText="No visible text on the page." />
       <ColorSection title="Borders" colors={result.borderColors} unit="border" emptyText="No element has a visible border." />
+      <RadiusSection radii={result.radii} />
+      <BorderWidthSection widths={result.borderWidths} />
+      <ShadowSection shadows={result.shadows} />
+      <SpacingSection spacing={result.spacing} />
 
       <p className="mt-20">
         <Link to="/" className="font-semibold underline decoration-rule underline-offset-4 hover:decoration-ink">

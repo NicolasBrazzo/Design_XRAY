@@ -1,6 +1,6 @@
 # Design XRAY
 
-Paste the address of a public web page and see the colors it is actually made of: every background, text and border color used by its visible elements, counted and ranked.
+Paste the address of a public web page and see what it is actually made of: every background, text and border color used by its visible elements, counted and ranked, plus its corner radii, border widths, shadows and spacing scale.
 
 **Live demo:** [designxray.up.railway.app](https://designxray.up.railway.app/)
 
@@ -25,6 +25,12 @@ URL field (React) ──▶ POST /api/analyze (Express) ──▶ engine (Playwr
 
    Colors are normalized to hex, so `rgb(255, 0, 0)` and `rgba(255, 0, 0, 1)` count as one color.
 
+   From the same single read of the page, it also finds:
+   - **corner radius:** values > 0, with circles and pills grouped as `full`; the three most used values become the `sm`, `md` and `lg` levels;
+   - **border widths:** of the sides that are drawn;
+   - **shadows:** `box-shadow` split into its layers, invisible layers dropped (Tailwind v3 puts a transparent one on every element), then drop shadows grouped into depth levels by how far they reach (blur + offset). Rings (only spread) and inset shadows are listed apart;
+   - **spacing:** padding, margin and gap (only on flex and grid) > 0. The base unit is the largest of 8, 6, 5, 4 and 2 px whose multiples cover at least 80% of the values; the multiples form the scale, the others are shown as off the scale.
+
 The engine knows nothing about the UI: the CLI (`node engine/src/cli.ts <url>`), the API and the tests all call the same function.
 
 ### SSRF protection
@@ -41,7 +47,8 @@ Playwright's `page.route()` alone is not enough: for a redirect chain it only se
 - **Counts elements, not area:** a color used on one huge hero counts the same as one used on a tiny badge.
 - **Semi-transparent colors are left out:** they would have to be blended over the real background behind them first.
 - Colors in formats other than `rgb()` (for example `oklab()`, `color()`) are left out too.
-- Only the current state of the page: no `:hover`, `:focus` or dark mode. Pseudo-elements (`::before`, `::after`), `outline`, `box-shadow`, gradients and images are not read.
+- Only the current state of the page: no `:hover`, `:focus` or dark mode. Pseudo-elements (`::before`, `::after`), `outline`, gradients and images are not read.
+- Margins set to `auto` count as their computed size (for example 312px on a centered block), so they usually end up off the spacing scale.
 - One page per request, public pages only. Sites that block automated browsers return an error.
 - Cookie banners and popups are analyzed like the rest of the page.
 
@@ -82,9 +89,8 @@ Environment variables for the server: `PORT` (default 3000), `TRUST_PROXY` (numb
 One property at a time, each one finished only when it shows up in the report:
 
 1. Typography: font families and sizes.
-2. `border-radius`.
-3. Spacing: margin, padding, gap, and the base unit behind them.
-4. Grouping similar colors by perceived distance (OKLCH, Delta E) and assigning roles (background, text, accent).
+2. Colors in `oklch()`, `oklab()` and `lab()`, which sites built with Tailwind v4 use everywhere.
+3. Grouping similar colors by perceived distance (OKLCH, Delta E) and assigning roles (background, text, accent).
 
 ## Stack
 

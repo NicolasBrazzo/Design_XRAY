@@ -1,20 +1,7 @@
-import type { Page } from "playwright";
 import { countColors } from "./calculateColors.ts";
+import type { PageElement } from "./readElements.ts";
 
-export async function readBackgrounds(page: Page) {
-  const elements = await page.evaluate(() => {
-    return [...document.querySelectorAll("*")].map((el) => {
-      const rect = el.getBoundingClientRect();
-      return {
-        color: getComputedStyle(el).backgroundColor,
-        width: rect.width,
-        height: rect.height,
-      };
-    });
-  });
-
-  // Rule: the element must be visible.
-  const visible = elements.filter((el) => el.width > 0 && el.height > 0);
-
-  return countColors(visible.map((el) => [el.color]));
+// Every visible element counts with its background color.
+export function backgroundsOf(elements: PageElement[]) {
+  return countColors(elements.map((el) => [el.backgroundColor]));
 }

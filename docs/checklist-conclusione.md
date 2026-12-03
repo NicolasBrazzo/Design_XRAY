@@ -111,3 +111,20 @@ Il codice lo gestisce già: [borderColors.ts](../engine/src/borderColors.ts) pas
 
 - [ ] Il progetto entra nel portfolio con il link alla demo e al repo.
 - [ ] Una frase su cosa hai imparato (per esempio: separare il motore dall'interfaccia, SSRF e perché `page.route` non basta, deploy di un servizio che fa girare un browser).
+
+---
+
+## 6. Forma, profondità e spazio *(fatto)*
+
+Queste proprietà usano la stessa lettura della pagina ([readElements.ts](../engine/src/readElements.ts): un solo `page.evaluate`, poi una funzione pura per ogni proprietà, colori compresi). Si aggiungono una alla volta, portando ognuna fino al report.
+
+- [x] Radius e spessore dei bordi: contare i valori e ordinare i radius in livelli sm, md, lg e full. [radii.ts](../engine/src/radii.ts), [borderWidths.ts](../engine/src/borderWidths.ts).
+- [x] Ombre: separare le ombre multiple e raggruppare quelle simili in livelli di profondità. [shadows.ts](../engine/src/shadows.ts): gli strati invisibili si scartano; ring (solo spread, anche `inset`) e ombre interne stanno fuori dai livelli.
+- [x] Spaziature: raccogliere padding, margin e gap maggiori di zero. [spacing.ts](../engine/src/spacing.ts): gap solo su flex e grid.
+- [x] Trovare l'unità base: la più grande che spiega almeno l'80% delle spaziature (candidati 8, 6, 5, 4, 2 px, pesati per conteggio).
+- [x] Mostrare la scala delle spaziature e segnalare a parte i valori fuori scala.
+- [x] Aggiungere i test per ogni proprietà. 78 test su 78.
+
+Provato su tailwindcss.com (base 4px al 96%, 4 livelli di ombra) e python.org (nessuna base: usa valori in `em`), a 1280 e 390 px.
+
+**Fatto quando:** radius, spessori dei bordi, ombre e spaziature hanno ognuno la propria parte nel report.

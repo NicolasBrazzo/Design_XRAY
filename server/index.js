@@ -6,7 +6,7 @@ import { checkPublicUrl } from './ssrf.js'
 import { rateLimit } from './rateLimit.js'
 
 const app = express()
-const PORT = process.env.PORT || 3000
+const PORT = process.env.PORT || 8080
 
 // Behind a hosting proxy (Railway, Render) every request comes from the proxy's IP: trusting
 // its X-Forwarded-For gives the real client IP to req.ip, which the rate limit needs.

@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     // In dev, /api/* is forwarded to the Express server: same origin for the browser, so no CORS.
     proxy: {
-      '/api': 'http://localhost:3000',
+      '/api': 'http://localhost:8080',
     },
   },
 })
