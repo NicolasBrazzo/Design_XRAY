@@ -10,6 +10,10 @@ import { borderWidthsOf } from "./borderWidths.ts";
 import type { LengthCount } from "./countLengths.ts";
 import { shadowsOf, type ShadowReport } from "./shadows.ts";
 import { spacingOf, type SpacingReport } from "./spacing.ts";
+import { collectStylesheets, resolveVariables } from "./readStylesheets.ts";
+import { parseStylesheets } from "./cssSource.ts";
+import { breakpointsOf, type Breakpoint } from "./breakpoints.ts";
+import { nameTokens, variableIndex } from "./tokenNames.ts";
 import { isPublicAddress, type AddressPolicy } from "./network/addresses.ts";
 import { startGuardProxy, type GuardProxy } from "./network/guardProxy.ts";
 
@@ -44,6 +48,10 @@ export interface AnalyzeResult {
   borderWidths: LengthCount[];
   shadows: ShadowReport;
   spacing: SpacingReport;
+  /** Widths of the @media rules, from the stylesheets. */
+  breakpoints: Breakpoint[];
+  /** What was read from the stylesheets: files and <style> sheets, distinct variables declared. */
+  css: { stylesheets: number; variables: number };
 }
 
 export interface AnalyzeOptions {
@@ -96,6 +104,7 @@ export async function analyzeUrl(
         navigationUrl = request.url();
       }
     });
+    const stylesheets = collectStylesheets(page);
     const response = await page.goto(inputUrl);
 
     if (response === null) {
@@ -113,16 +122,26 @@ export async function analyzeUrl(
     // One read of the page; every property is computed from it in Node.
     const elements = await readElements(page);
 
-    return {
-      url: page.url(),
-      backgrounds: backgroundsOf(elements),
-      textColors: textColorsOf(elements),
-      borderColors: borderColorsOf(elements),
-      radii: radiiOf(elements),
-      borderWidths: borderWidthsOf(elements),
-      shadows: shadowsOf(elements),
-      spacing: spacingOf(elements),
-    };
+    // The stylesheets give what computed styles lose: variable names and breakpoints.
+    const sources = await stylesheets.finish();
+    const css = parseStylesheets(sources);
+    const variables = await resolveVariables(page, css.variables);
+
+    return nameTokens(
+      {
+        url: page.url(),
+        backgrounds: backgroundsOf(elements),
+        textColors: textColorsOf(elements),
+        borderColors: borderColorsOf(elements),
+        radii: radiiOf(elements),
+        borderWidths: borderWidthsOf(elements),
+        shadows: shadowsOf(elements),
+        spacing: spacingOf(elements),
+        breakpoints: breakpointsOf(css.mediaQueries),
+        css: { stylesheets: sources.length, variables: css.variables.length },
+      },
+      variableIndex(variables, css.references),
+    );
   } catch (error: any) {
     // Checked first: after an abort, Playwright throws "browser has been closed", which is not the real cause.
     if (signal?.aborted) throw abortedError();

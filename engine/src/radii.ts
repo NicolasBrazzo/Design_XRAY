@@ -9,6 +9,8 @@ export type RadiusCount = {
   count: number;
   /** sm, md, lg: the three most used values, by size. null: used, but not one of them. */
   level: RadiusLevel | null;
+  /** The site's variables that hold this value (added by tokenNames.ts), most used first. */
+  names?: string[];
 };
 
 const LEVEL_NAMES = ["sm", "md", "lg"] as const;

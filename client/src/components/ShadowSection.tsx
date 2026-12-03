@@ -1,5 +1,6 @@
 import type { ShadowCount, ShadowReport } from '../types.ts'
 import Section from './Section.tsx'
+import TokenName from './TokenName.tsx'
 import { plural } from '../format.ts'
 import { useCopy } from '../useCopy.ts'
 
@@ -25,6 +26,7 @@ export default function ShadowSection({ shadows }: { shadows: ShadowReport }) {
                   <span className="font-semibold">Level {level.level}</span>
                   <span className="text-sm text-muted tabular-nums">{plural(level.count, 'element')}</span>
                 </p>
+                <TokenName names={main.names} className="text-sm" />
                 <p className="text-sm text-muted tabular-nums">
                   Reaches {main.depth}px
                   {variants > 0 && ` · ${variants} similar ${variants === 1 ? 'shadow' : 'shadows'}`}
@@ -48,6 +50,7 @@ export default function ShadowSection({ shadows }: { shadows: ShadowReport }) {
                   <span className="font-semibold capitalize">{shadow.kind}</span>
                   <span className="text-muted tabular-nums">{plural(shadow.count, 'element')}</span>
                 </p>
+                <TokenName names={shadow.names} className="text-sm" />
                 <CopyCss css={shadow.css} />
               </li>
             ))}

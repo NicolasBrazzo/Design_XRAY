@@ -12,9 +12,11 @@
     "test": "node --test \"test/**/*.test.ts\""
   },
   "dependencies": {
+    "css-tree": "^3.2.1",
     "playwright": "^1.65.0"
   },
   "devDependencies": {
+    "@types/css-tree": "^3.2.0",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }

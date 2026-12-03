@@ -1,5 +1,6 @@
 import type { LengthCount, SpacingReport } from '../types.ts'
 import Section from './Section.tsx'
+import TokenName from './TokenName.tsx'
 import { integer, percent, plural } from '../format.ts'
 import { useCopy } from '../useCopy.ts'
 
@@ -41,7 +42,8 @@ export default function SpacingSection({ spacing }: { spacing: SpacingReport }) 
                 key={value.px}
                 className="rounded-sm border border-rule bg-paper px-2 py-1 font-mono text-sm tabular-nums"
               >
-                {value.px}px <span className="text-muted">×{integer.format(value.count)}</span>
+                {value.px}px{value.names?.length ? <span title={value.names.join('\n')}> {value.names[0]}</span> : null}{' '}
+                <span className="text-muted">×{integer.format(value.count)}</span>
               </li>
             ))}
           </ul>
@@ -64,8 +66,10 @@ function ScaleRow({ value, base }: { value: LengthCount; base: number | null }) 
         {copied ? 'Copied' : `${value.px}px`}
         {base !== null && !copied && <span className="ml-1 text-muted">×{Math.round(value.px / base)}</span>}
       </button>
-      <div className="h-3 min-w-0 overflow-hidden">
-        <div className="h-full max-w-full bg-ink" style={{ width: value.px }} />
+      {/* The bar is as long as the value; the site's variable name, if any, follows it. */}
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="h-3 shrink bg-ink" style={{ width: value.px }} />
+        <TokenName names={value.names} className="text-xs text-muted" />
       </div>
       <span className="text-right text-sm text-muted tabular-nums">{plural(value.count, 'element')}</span>
     </li>

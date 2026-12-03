@@ -39,7 +39,16 @@ before(async () => {
       res.writeHead(302, { location: `${internalUrl}/secret` });
       return res.end();
     }
+    if (req.url === "/site.css") {
+      res.setHeader("content-type", "text/css");
+      return res.end(":root { --brand: rgb(255, 0, 0) } body { background: var(--brand) } @media (min-width: 48em) { body { margin: 0 } }");
+    }
     res.setHeader("content-type", "text/html");
+    if (req.url === "/stylesheets") {
+      return res.end(
+        `<head><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="${internalUrl}/secret.css"></head><body>ok</body>`,
+      );
+    }
     if (req.url === "/image") {
       return res.end(`<body style="background: rgb(255, 0, 0)"><img src="${internalUrl}/image.png"></body>`);
     }
@@ -83,6 +92,16 @@ test("a sub-resource on a blocked address is not loaded, the analysis goes on", 
   const result = await analyzeUrl(`${siteUrl}/image`, { isAllowedAddress: policy });
   assert.ok(result.backgrounds.some((entry) => entry.hex === "#ff0000"));
   assert.deepEqual(internalHits, []);
+});
+
+test("stylesheets come through the proxy: a blocked one is not loaded, an allowed one names the tokens", async () => {
+  internalHits = [];
+  const result = await analyzeUrl(`${siteUrl}/stylesheets`, { isAllowedAddress: policy });
+  assert.deepEqual(internalHits, []);
+  const red = result.backgrounds.find((entry) => entry.hex === "#ff0000");
+  assert.deepEqual(red?.names, ["--brand"]);
+  assert.deepEqual(result.breakpoints, [{ px: 768, queries: ["min"], count: 1 }]);
+  assert.deepEqual(result.css, { stylesheets: 1, variables: 1 });
 });
 
 test("the default policy blocks localhost", async () => {

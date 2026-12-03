@@ -1,5 +1,6 @@
 import type { ColorCount } from '../types.ts'
 import Section from './Section.tsx'
+import TokenName from './TokenName.tsx'
 import { percent, plural } from '../format.ts'
 import { useCopy } from '../useCopy.ts'
 
@@ -34,6 +35,8 @@ export default function ColorSection({ title, colors, unit, emptyText }: Props) 
 
 function Swatch({ color, share, unit }: { color: ColorCount; share: number; unit: string }) {
   const { copied, copy } = useCopy(color.hex)
+  // With a variable of the site, its name leads and the hex moves to the line below.
+  const named = (color.names?.length ?? 0) > 0
 
   return (
     <li>
@@ -48,8 +51,13 @@ function Swatch({ color, share, unit }: { color: ColorCount; share: number; unit
           className="block aspect-4/3 rounded-md ring-1 ring-black/10 ring-inset transition-transform group-active:scale-[0.98]"
           style={{ backgroundColor: color.hex }}
         />
-        <span className="mt-2 flex items-baseline justify-between gap-2">
-          <span className="font-mono text-sm group-hover:underline group-hover:underline-offset-4">
+        {named && (
+          <TokenName names={color.names} className="mt-2 text-sm group-hover:underline group-hover:underline-offset-4" />
+        )}
+        <span className={`${named ? '' : 'mt-2 '}flex items-baseline justify-between gap-2`}>
+          <span
+            className={`font-mono text-sm ${named ? 'text-muted' : 'group-hover:underline group-hover:underline-offset-4'}`}
+          >
             {copied ? 'Copied' : color.hex}
           </span>
           <span className="text-sm tabular-nums">{percent.format(share)}</span>

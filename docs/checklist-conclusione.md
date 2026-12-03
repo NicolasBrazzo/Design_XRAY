@@ -128,3 +128,20 @@ Queste proprietà usano la stessa lettura della pagina ([readElements.ts](../eng
 Provato su tailwindcss.com (base 4px al 96%, 4 livelli di ombra) e python.org (nessuna base: usa valori in `em`), a 1280 e 390 px.
 
 **Fatto quando:** radius, spessori dei bordi, ombre e spaziature hanno ognuno la propria parte nel report.
+
+---
+
+## 7. Variabili CSS e breakpoint *(fatto)*
+
+Gli stili calcolati non contengono né i nomi delle variabili né i breakpoint: si leggono i file CSS.
+
+- [x] Raccogliere i fogli di stile, anche di altri domini: [readStylesheets.ts](../engine/src/readStylesheets.ts) tiene le risposte che Chromium ha già scaricato passando dal proxy SSRF (nessuna richiesta nuova), più i fogli `<style>` e quelli costruiti da JavaScript letti dal CSSOM. Analisi con css-tree in [cssSource.ts](../engine/src/cssSource.ts).
+- [x] Estrarre le variabili e collegarle ai valori della pagina: ogni variabile si risolve nel browser come colore, lunghezza e ombra; [tokenNames.ts](../engine/src/tokenNames.ts) le collega a colori, radius, spessori, spaziature e ombre. A parità di valore vince la variabile più usata con `var()`; per le lunghezze il nome deve dire di che proprietà è; le `--tw-*` di Tailwind sono escluse.
+- [x] Nome originale quando esiste (campo `names`), altrimenti resta il valore o il nome generato.
+- [x] Breakpoint da `min-width`/`max-width` (anche `width >= …`), senza doppioni; `em`/`rem` = 16px; un `max-width` 1px sotto un `min-width` è lo stesso breakpoint. [breakpoints.ts](../engine/src/breakpoints.ts).
+- [x] Report: nome sopra il valore nei campioni, sezione Breakpoints.
+- [x] Test: 97 su 97 (anche un foglio di stile verso un indirizzo bloccato che non arriva al server interno).
+
+Provato su tailwindcss.com (`--radius-*`, `--shadow-*`, `--spacing`, 9 breakpoint), python.org (`--color-*`) e getbootstrap.com (`--bs-spacer-*`, 5 breakpoint), a 1280 e 390 px.
+
+**Fatto quando:** il report mostra i breakpoint e usa il nome originale dei token quando è presente nel CSS.

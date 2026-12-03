@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { LengthCount, RadiusCount } from '../types.ts'
 import Section from './Section.tsx'
+import TokenName from './TokenName.tsx'
 import { percent, plural } from '../format.ts'
 import { useCopy } from '../useCopy.ts'
 
@@ -21,6 +22,7 @@ export function RadiusSection({ radii }: { radii: RadiusCount[] }) {
             value={r.value === 'full' ? '9999px' : `${r.value}px`}
             label={r.value === 'full' ? 'full' : `${r.value}px`}
             badge={r.level}
+            names={r.names}
             share={r.count / total}
             countText={plural(r.count, 'element')}
             style={{ borderRadius: r.value === 'full' ? 9999 : r.value }}
@@ -46,6 +48,7 @@ export function BorderWidthSection({ widths }: { widths: LengthCount[] }) {
             key={w.px}
             value={`${w.px}px`}
             label={`${w.px}px`}
+            names={w.names}
             share={w.count / total}
             countText={plural(w.count, 'element')}
             style={{ border: `${w.px}px solid var(--color-ink)` }}
@@ -61,6 +64,7 @@ function Tile({
   value,
   label,
   badge,
+  names,
   share,
   countText,
   style,
@@ -68,11 +72,14 @@ function Tile({
   value: string
   label: string
   badge?: ReactNode
+  /** The site's variables for this value: the first one leads, the label moves to the line below. */
+  names?: string[]
   share: number
   countText: string
   style: CSSProperties
 }) {
   const { copied, copy } = useCopy(value)
+  const named = (names?.length ?? 0) > 0
   return (
     <li>
       <button type="button" onClick={copy} aria-label={`Copy ${value}`} className="group block w-full text-left">
@@ -81,8 +88,13 @@ function Tile({
           className="block aspect-4/3 bg-paper ring-1 ring-rule transition-transform group-active:scale-[0.98]"
           style={style}
         />
-        <span className="mt-2 flex items-baseline justify-between gap-2">
-          <span className="font-mono text-sm group-hover:underline group-hover:underline-offset-4">
+        {named && (
+          <TokenName names={names} className="mt-2 text-sm group-hover:underline group-hover:underline-offset-4" />
+        )}
+        <span className={`${named ? '' : 'mt-2 '}flex items-baseline justify-between gap-2`}>
+          <span
+            className={`font-mono text-sm ${named ? 'text-muted' : 'group-hover:underline group-hover:underline-offset-4'}`}
+          >
             {copied ? 'Copied' : label}
           </span>
           <span className="text-sm tabular-nums">{percent.format(share)}</span>

@@ -6,6 +6,7 @@ import ColorSection from '../components/ColorSection.tsx'
 import { BorderWidthSection, RadiusSection } from '../components/ShapeSections.tsx'
 import ShadowSection from '../components/ShadowSection.tsx'
 import SpacingSection from '../components/SpacingSection.tsx'
+import BreakpointSection from '../components/BreakpointSection.tsx'
 
 type State =
   | { status: 'loading' }
@@ -29,7 +30,7 @@ const ERRORS_WITH_DETAILS = new Set(['HTTP_ERROR', 'UNKNOWN'])
 const UNKNOWN_ERROR = { title: 'The analysis failed', hint: 'Something unexpected went wrong. Try again.', retry: true }
 
 const LIMITS =
-  'Counts elements, not the area they cover. Semi-transparent colors are left out. Margins set to auto count as their computed size. Hover, focus and dark mode are not analyzed.'
+  'Counts elements, not the area they cover. Semi-transparent colors are left out. Margins set to auto count as their computed size. Hover, focus and dark mode are not analyzed. Names come from the CSS variables declared for the whole page, not from those set only inside a theme or a component.'
 
 export default function Results() {
   const [params] = useSearchParams()
@@ -115,7 +116,8 @@ function Analysis({ url, onRetry }: { url: string; onRetry: () => void }) {
 
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
         {total} distinct {total === 1 ? 'color' : 'colors'} across the three groups, then corner radius,
-        border widths, shadows and spacing. {LIMITS} Click a value to copy it.
+        border widths, shadows, spacing and breakpoints. Where the site has a CSS variable for a value, its name is
+        shown above it. {LIMITS} Click a value to copy it.
       </p>
 
       <ColorSection title="Backgrounds" colors={result.backgrounds} unit="element" emptyText="No element has a solid background." />
@@ -125,6 +127,7 @@ function Analysis({ url, onRetry }: { url: string; onRetry: () => void }) {
       <BorderWidthSection widths={result.borderWidths} />
       <ShadowSection shadows={result.shadows} />
       <SpacingSection spacing={result.spacing} />
+      <BreakpointSection breakpoints={result.breakpoints} css={result.css} />
 
       <p className="mt-20">
         <Link to="/" className="font-semibold underline decoration-rule underline-offset-4 hover:decoration-ink">

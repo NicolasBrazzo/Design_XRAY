@@ -26,6 +26,8 @@ export type ShadowCount = {
   /** How far the shadow reaches from the element, in px: blur + offset of the largest outer layer. 0 for inset and ring. */
   depth: number;
   count: number;
+  /** The site's variables that hold this value (added by tokenNames.ts), most used first. */
+  names?: string[];
 };
 
 export type ShadowLevel = {

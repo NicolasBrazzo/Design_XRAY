@@ -1,6 +1,7 @@
 import { rgbToHex } from "./color.ts";
 
-export type ColorCount = { color: string; hex: string; count: number };
+/** names: the site's variables that hold this value (added by tokenNames.ts), most used first. */
+export type ColorCount = { color: string; hex: string; count: number; names?: string[] };
 
 // Shared by backgrounds, text colors and border colors.
 //

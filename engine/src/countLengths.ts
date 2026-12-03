@@ -1,4 +1,5 @@
-export type LengthCount = { px: number; count: number };
+/** names: the site's variables that hold this value (added by tokenNames.ts), most used first. */
+export type LengthCount = { px: number; count: number; names?: string[] };
 
 /** "16px" → 16, rounded to 2 decimals. null for anything that is not a length in px ("normal", "auto", "50%"). */
 export function parsePx(value: string): number | null {

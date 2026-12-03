@@ -1,6 +1,6 @@
 # Design XRAY
 
-Paste the address of a public web page and see what it is actually made of: every background, text and border color used by its visible elements, counted and ranked, plus its corner radii, border widths, shadows and spacing scale.
+Paste the address of a public web page and see what it is actually made of: every background, text and border color used by its visible elements, counted and ranked, plus its corner radii, border widths, shadows, spacing scale and breakpoints, named after the site's own CSS variables where it has them.
 
 **Live demo:** [designxray.up.railway.app](https://designxray.up.railway.app/)
 
@@ -31,6 +31,12 @@ URL field (React) ──▶ POST /api/analyze (Express) ──▶ engine (Playwr
    - **shadows:** `box-shadow` split into its layers, invisible layers dropped (Tailwind v3 puts a transparent one on every element), then drop shadows grouped into depth levels by how far they reach (blur + offset). Rings (only spread) and inset shadows are listed apart;
    - **spacing:** padding, margin and gap (only on flex and grid) > 0. The base unit is the largest of 8, 6, 5, 4 and 2 px whose multiples cover at least 80% of the values; the multiples form the scale, the others are shown as off the scale.
 
+   Computed styles lose two things the stylesheets still have, so the engine reads those too:
+   - **variable names:** the CSS files the browser downloaded (other domains included) and the `<style>` sheets are parsed with css-tree. Each variable is resolved in the page as a color, a length and a shadow; when a value in the report matches one, it carries the variable's name (`--color-primary`). When several variables hold the same value, the one most used with `var()` comes first. Lengths need a name that says what they are (`radius`, `spacing`, `border`...), so a 4px radius is never called `--spacing-1`;
+   - **breakpoints:** the `min-width` and `max-width` of every `@media` rule (range syntax too), without duplicates. `em` and `rem` count as 16px, as in browsers.
+
+   The stylesheets are not downloaded again: the engine reads the responses Chromium already received through the SSRF proxy.
+
 The engine knows nothing about the UI: the CLI (`node engine/src/cli.ts <url>`), the API and the tests all call the same function.
 
 ### SSRF protection
@@ -51,6 +57,7 @@ Playwright's `page.route()` alone is not enough: for a redirect chain it only se
 - Margins set to `auto` count as their computed size (for example 312px on a centered block), so they usually end up off the spacing scale.
 - One page per request, public pages only. Sites that block automated browsers return an error.
 - Cookie banners and popups are analyzed like the rest of the page.
+- Variable names come from the variables declared for the whole page: those set only inside a theme (`.dark`) or a component are not matched. Breakpoints from `<link media>` and `@container` are not read.
 
 ## Run it locally
 
