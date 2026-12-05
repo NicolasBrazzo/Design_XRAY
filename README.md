@@ -18,12 +18,12 @@ URL field (React) ──▶ POST /api/analyze (Express) ──▶ engine (Playwr
 
 1. **Client** (`client/`, React + Vite + Tailwind): sends the URL and shows the loading, error and result states.
 2. **Server** (`server/`, Express): validates the URL, refuses internal addresses, limits each IP to 10 analyses every 10 minutes and runs at most 1 analysis at once (each one launches its own browser). It also serves the built client.
-3. **Engine** (`engine/`, TypeScript run directly by Node): `analyzeUrl(url)` opens the page in headless Chromium, reads `getComputedStyle` for every visible element and counts colors:
+3. **Engine** (`engine/`, TypeScript run directly by Node): `analyzeUrl(url)` opens the page in headless Chromium, scrolls to the bottom so content that loads late is there too, reads `getComputedStyle` for every visible element and counts colors:
    - **backgrounds:** elements with a solid `background-color`;
    - **text:** only elements that contain text themselves, so inherited colors are not counted again on every container;
    - **borders:** only the sides that are actually drawn (width > 0). An element counts once per distinct color.
 
-   Colors are normalized to hex, so `rgb(255, 0, 0)` and `rgba(255, 0, 0, 1)` count as one color.
+   Colors are normalized to hex with [culori](https://culorijs.org/), so `rgb(255, 0, 0)`, `rgba(255, 0, 0, 1)` and `oklch(0.628 0.2577 29.23)` count as one color. Modern formats (`oklch()`, `oklab()`, `lab()`, `color(display-p3 …)`) are read too; colors outside sRGB are brought inside by lowering their chroma in OKLCH.
 
    From the same single read of the page, it also finds:
    - **corner radius:** values > 0, with circles and pills grouped as `full`; the three most used values become the `sm`, `md` and `lg` levels;
@@ -37,7 +37,9 @@ URL field (React) ──▶ POST /api/analyze (Express) ──▶ engine (Playwr
 
    The stylesheets are not downloaded again: the engine reads the responses Chromium already received through the SSRF proxy.
 
-The engine knows nothing about the UI: the CLI (`node engine/src/cli.ts <url>`), the API and the tests all call the same function.
+The engine works in two steps. `captureUrl` reads the page and returns `raw.json`: the computed styles of the visible elements, the resolved CSS variables and the `@media` conditions, without any text or file from the site. `reportFromRaw` turns it into the report with no browser, so a saved `raw.json` gives the same report again offline and serves as a test case ([`engine/test/fixtures/`](engine/test/fixtures/)).
+
+The engine knows nothing about the UI: the CLI, the API and the tests all call the same functions.
 
 ### SSRF protection
 
@@ -52,7 +54,6 @@ Playwright's `page.route()` alone is not enough: for a redirect chain it only se
 
 - **Counts elements, not area:** a color used on one huge hero counts the same as one used on a tiny badge.
 - **Semi-transparent colors are left out:** they would have to be blended over the real background behind them first.
-- Colors in formats other than `rgb()` (for example `oklab()`, `color()`) are left out too.
 - Only the current state of the page: no `:hover`, `:focus` or dark mode. Pseudo-elements (`::before`, `::after`), `outline`, gradients and images are not read.
 - Margins set to `auto` count as their computed size (for example 312px on a centered block), so they usually end up off the spacing scale.
 - One page per request, public pages only. Sites that block automated browsers return an error.
@@ -70,6 +71,8 @@ npm install
 npx playwright install chromium
 npm test                 # node:test, no internet needed
 node src/cli.ts https://python.org
+node src/cli.ts https://python.org --raw out/raw.json   # also save raw.json
+node src/cli.ts --from out/raw.json                    # report from a saved raw.json, offline
 
 # API, on http://localhost:3000
 cd ../server
@@ -96,7 +99,7 @@ Environment variables for the server: `PORT` (default 3000), `TRUST_PROXY` (numb
 One property at a time, each one finished only when it shows up in the report:
 
 1. Typography: font families and sizes.
-2. Colors in `oklch()`, `oklab()` and `lab()`, which sites built with Tailwind v4 use everywhere.
+2. Semi-transparent colors, blended over the background behind them.
 3. Grouping similar colors by perceived distance (OKLCH, Delta E) and assigning roles (background, text, accent).
 
 ## Stack

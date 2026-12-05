@@ -145,3 +145,18 @@ Gli stili calcolati non contengono né i nomi delle variabili né i breakpoint: 
 Provato su tailwindcss.com (`--radius-*`, `--shadow-*`, `--spacing`, 9 breakpoint), python.org (`--color-*`) e getbootstrap.com (`--bs-spacer-*`, 5 breakpoint), a 1280 e 390 px.
 
 **Fatto quando:** il report mostra i breakpoint e usa il nome originale dei token quando è presente nel CSS.
+
+---
+
+## 8. Una lettura, raw.json e colori moderni *(fatto)*
+
+Il report ora si calcola da `raw.json`: [capture.ts](../engine/src/capture.ts) legge la pagina (browser), [report.ts](../engine/src/report.ts) calcola il report senza browser. `analyzeUrl` = `captureUrl` + `reportFromRaw`; il server non cambia.
+
+- [x] Leggere gli stili di tutti gli elementi visibili in un solo passaggio. Era già fatto da [readElements.ts](../engine/src/readElements.ts).
+- [x] Salvare il risultato in `raw.json`: `node src/cli.ts <url> --raw out/raw.json`. Lo schema in [types/raw.ts](../engine/src/types/raw.ts) è stato ridotto a quello che il report usa (elementi, fogli letti, variabili risolte con il numero di `var()`, condizioni `@media`); la bozza completa (font, pseudo-elementi, screenshot…) resta nella cronologia di git e torna una proprietà alla volta.
+- [x] Ricavare le tre palette (e tutto il resto del report) da `raw.json`, senza riaprire il sito: `node src/cli.ts --from out/raw.json`. Su tailwindcss.com il report dal vivo e quello da `raw.json` sono identici.
+- [x] Colori moderni con culori: [color.ts](../engine/src/color.ts) (`colorToHex`) legge `oklch()`, `oklab()`, `lab()`, `color(display-p3 …)`; fuori sRGB riduce il croma in OKLCH. Restano esclusi i colori con alpha < 1. Su tailwindcss.com: da 3 colori a 190 sfondi e 19 colori di testo, con i nomi `--color-*`.
+- [x] Scorrere la pagina fino in fondo prima della lettura: [scrollPage.ts](../engine/src/scrollPage.ts), una schermata alla volta, al massimo 5 s o 30 schermate, poi di nuovo in cima. Costa 0,6–2,4 s (tailwindcss.com, vercel.com, python.org).
+- [x] `raw.json` salvato come caso di test: [test/fixtures/colors.raw.json](../engine/test/fixtures/colors.raw.json), catturato da `colors.html` con `node test/fixtures/saveFixtures.ts`; [report.test.ts](../engine/test/report.test.ts) lo legge senza browser. 109 test su 109.
+
+**Fatto quando:** le tre palette del report arrivano da `raw.json` e comprendono anche i colori `oklch()` e `lab()` opachi.

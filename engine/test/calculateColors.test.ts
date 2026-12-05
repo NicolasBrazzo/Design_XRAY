@@ -41,15 +41,22 @@ test('rgb and rgba with alpha 1 share the same entry', () => {
   ])
 })
 
-test('skips colors that cannot be converted (alpha != 1, lab)', () => {
+test('skips semi-transparent colors (alpha != 1)', () => {
   const result = countColors([
     ['rgba(255, 0, 0, 0.5)'],
     ['rgba(255, 0, 0, 0)'],
-    ['lab(93 -1 -2)'],
+    ['lab(93 -1 -2 / 0.5)'],
     ['rgb(0, 0, 255)'],
   ])
   assert.deepEqual(result, [
     { color: 'rgb(0, 0, 255)', hex: '#0000ff', count: 1 },
+  ])
+})
+
+test('the same color in rgb and oklch shares one entry', () => {
+  const result = countColors([['rgb(255, 0, 0)'], ['oklch(0.628 0.2577 29.23)']])
+  assert.deepEqual(result, [
+    { color: 'rgb(255, 0, 0)', hex: '#ff0000', count: 2 },
   ])
 })
 

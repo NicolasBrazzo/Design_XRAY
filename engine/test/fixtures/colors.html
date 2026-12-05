@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      :root {
+        --brand: oklch(0.628 0.2577 29.23);
+        --ink: lab(7.78 0 0);
+      }
+      body { margin: 0; background: rgb(255, 255, 255); }
+      .box { width: 100px; height: 20px; }
+      .brand { background: var(--brand); }
+      .blue { background: oklab(0.452 -0.0325 -0.3115); }
+      .see-through { background: rgba(0, 0, 0, 0.5); }
+      .frame { border: 2px solid oklch(0.7 0.15 250); }
+      .ink { color: var(--ink); }
+      @media (min-width: 768px) {
+        .frame { border-width: 3px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box brand"></div>
+    <div class="box blue"></div>
+    <div class="box see-through"></div>
+    <div class="box frame"></div>
+    <p class="ink">Text in lab()</p>
+    <p>Text in rgb()</p>
+  </body>
+</html>

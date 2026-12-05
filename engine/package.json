@@ -13,10 +13,12 @@
   },
   "dependencies": {
     "css-tree": "^3.2.1",
+    "culori": "^4.0.2",
     "playwright": "^1.65.0"
   },
   "devDependencies": {
     "@types/css-tree": "^3.2.0",
+    "@types/culori": "^4.0.1",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }

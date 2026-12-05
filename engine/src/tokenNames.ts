@@ -1,9 +1,9 @@
-import { rgbToHex } from "./color.ts";
+import { colorToHex } from "./color.ts";
 import { parsePx, type LengthCount } from "./countLengths.ts";
 import { layerCss, parseBoxShadow, type ShadowCount } from "./shadows.ts";
 import type { ColorCount } from "./calculateColors.ts";
 import type { RadiusCount } from "./radii.ts";
-import type { AnalyzeResult } from "./analyze.ts";
+import type { AnalyzeResult } from "./report.ts";
 
 /** A variable's value as the browser computes it, for each kind of property it is valid for. */
 export type ResolvedVariable = {
@@ -60,7 +60,7 @@ export function variableIndex(
   const index: VariableIndex = { colors: new Map(), lengths: new Map(), shadows: new Map() };
 
   for (const { name, color, length, shadow } of ranked) {
-    const hex = color === null ? null : rgbToHex(color);
+    const hex = color === null ? null : colorToHex(color);
     if (hex !== null) push(index.colors, hex, name);
 
     const px = length === null ? null : parsePx(length);

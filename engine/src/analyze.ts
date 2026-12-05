@@ -1,19 +1,9 @@
 import { chromium, errors, type Browser } from "playwright";
 import validateUrl from "./utils/validateUrl.ts";
-import { readElements } from "./readElements.ts";
-import { backgroundsOf } from "./backgrounds.ts";
-import { textColorsOf } from "./textColors.ts";
-import { borderColorsOf } from "./borderColors.ts";
-import type { ColorCount } from "./calculateColors.ts";
-import { radiiOf, type RadiusCount } from "./radii.ts";
-import { borderWidthsOf } from "./borderWidths.ts";
-import type { LengthCount } from "./countLengths.ts";
-import { shadowsOf, type ShadowReport } from "./shadows.ts";
-import { spacingOf, type SpacingReport } from "./spacing.ts";
-import { collectStylesheets, resolveVariables } from "./readStylesheets.ts";
-import { parseStylesheets } from "./cssSource.ts";
-import { breakpointsOf, type Breakpoint } from "./breakpoints.ts";
-import { nameTokens, variableIndex } from "./tokenNames.ts";
+import { collectStylesheets } from "./readStylesheets.ts";
+import { capturePage } from "./capture.ts";
+import { reportFromRaw, type AnalyzeResult } from "./report.ts";
+import type { RawDocument } from "./types/raw.ts";
 import { isPublicAddress, type AddressPolicy } from "./network/addresses.ts";
 import { startGuardProxy, type GuardProxy } from "./network/guardProxy.ts";
 
@@ -38,21 +28,7 @@ export class AnalyzeError extends Error {
   }
 }
 
-export interface AnalyzeResult {
-  /** URL after redirects. */
-  url: string;
-  backgrounds: ColorCount[];
-  textColors: ColorCount[];
-  borderColors: ColorCount[];
-  radii: RadiusCount[];
-  borderWidths: LengthCount[];
-  shadows: ShadowReport;
-  spacing: SpacingReport;
-  /** Widths of the @media rules, from the stylesheets. */
-  breakpoints: Breakpoint[];
-  /** What was read from the stylesheets: files and <style> sheets, distinct variables declared. */
-  css: { stylesheets: number; variables: number };
-}
+export type { AnalyzeResult };
 
 export interface AnalyzeOptions {
   /** Aborting closes the browser: the analysis stops and rejects with code ABORTED. */
@@ -64,10 +40,16 @@ export interface AnalyzeOptions {
   isAllowedAddress?: AddressPolicy;
 }
 
-export async function analyzeUrl(
+/** Opens the URL and reads the page, then computes the report from what was read. */
+export async function analyzeUrl(inputUrl: string, options: AnalyzeOptions = {}): Promise<AnalyzeResult> {
+  return reportFromRaw(await captureUrl(inputUrl, options));
+}
+
+/** Opens the URL in Chromium, behind the SSRF proxy, and returns what raw.json holds. */
+export async function captureUrl(
   inputUrl: string,
   { signal, isAllowedAddress = isPublicAddress }: AnalyzeOptions = {},
-): Promise<AnalyzeResult> {
+): Promise<RawDocument> {
   const validation = validateUrl(inputUrl);
 
   if (!validation.result) {
@@ -119,29 +101,7 @@ export async function analyzeUrl(
       );
     }
 
-    // One read of the page; every property is computed from it in Node.
-    const elements = await readElements(page);
-
-    // The stylesheets give what computed styles lose: variable names and breakpoints.
-    const sources = await stylesheets.finish();
-    const css = parseStylesheets(sources);
-    const variables = await resolveVariables(page, css.variables);
-
-    return nameTokens(
-      {
-        url: page.url(),
-        backgrounds: backgroundsOf(elements),
-        textColors: textColorsOf(elements),
-        borderColors: borderColorsOf(elements),
-        radii: radiiOf(elements),
-        borderWidths: borderWidthsOf(elements),
-        shadows: shadowsOf(elements),
-        spacing: spacingOf(elements),
-        breakpoints: breakpointsOf(css.mediaQueries),
-        css: { stylesheets: sources.length, variables: css.variables.length },
-      },
-      variableIndex(variables, css.references),
-    );
+    return await capturePage(page, stylesheets, inputUrl);
   } catch (error: any) {
     // Checked first: after an abort, Playwright throws "browser has been closed", which is not the real cause.
     if (signal?.aborted) throw abortedError();

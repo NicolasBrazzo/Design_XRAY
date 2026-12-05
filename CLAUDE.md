@@ -6,14 +6,14 @@ Il progetto completo (logica, pipeline, roadmap) è in [docs/brief.md](docs/brie
 
 ## Stato attuale
 
-- Fase: **prima versione online**. Fatti: conteggio di sfondi, testo e bordi, `analyzeUrl`, `POST /api/analyze` con limite per IP, proxy SSRF dentro il browser, design della pagina (in inglese), Dockerfile, README, deploy su Railway (https://designxray.up.railway.app/), prova sul sito di Futura e su altri due siti. Dopo la prima versione: radius (livelli sm/md/lg/full), spessori dei bordi, ombre (livelli di profondità) e spaziature (unità base e scala), tutti nel report e calcolati da una sola lettura della pagina (`engine/src/readElements.ts`). Poi variabili CSS e breakpoint letti dai fogli di stile (css-tree): i valori del report portano il nome della variabile del sito quando esiste. I passi sono in [docs/checklist-conclusione.md](docs/checklist-conclusione.md).
+- Fase: **prima versione online**. Fatti: conteggio di sfondi, testo e bordi, `analyzeUrl`, `POST /api/analyze` con limite per IP, proxy SSRF dentro il browser, design della pagina (in inglese), Dockerfile, README, deploy su Railway (https://designxray.up.railway.app/), prova sul sito di Futura e su altri due siti. Dopo la prima versione: radius (livelli sm/md/lg/full), spessori dei bordi, ombre (livelli di profondità) e spaziature (unità base e scala), tutti nel report e calcolati da una sola lettura della pagina (`engine/src/readElements.ts`). Poi variabili CSS e breakpoint letti dai fogli di stile (css-tree): i valori del report portano il nome della variabile del sito quando esiste. Poi la cattura salva `raw.json` e il report si calcola da lì senza browser (`captureUrl` + `reportFromRaw`), la pagina si scorre fino in fondo prima della lettura, e i colori `oklch()`/`lab()` si leggono con culori. I passi sono in [docs/checklist-conclusione.md](docs/checklist-conclusione.md).
 - Si lavora in verticale: ogni nuova proprietà è finita solo quando si vede nel report. Il quaderno in `docs/lab/` si usa solo per i problemi difficili.
 - Le roadmap finite, il piano completo (M0–M6) e le note di M0 generate con l'AI sono stati rimossi: restano nella cronologia di git. La logica del progetto è in `docs/brief.md`.
 - Dal 28 novembre 2026 il codice lo scrive Claude: l'utente ha capito le basi e vuole chiudere in fretta la prima versione per passare al prossimo progetto. L'utente decide e rivede; il quaderno e le verifiche a voce non servono più.
 
 ## Comandi
 
-- `engine/`: `npm test` (`node:test`), `npm run typecheck` (`tsc --noEmit`). I file `.ts` si eseguono direttamente con Node ≥ 22.18, senza compilazione.
+- `engine/`: `npm test` (`node:test`), `npm run typecheck` (`tsc --noEmit`). CLI: `node src/cli.ts <url> [--raw out/raw.json]`, `node src/cli.ts --from out/raw.json` (report offline). Fixture: `node test/fixtures/saveFixtures.ts` rigenera i `raw.json` dei test (dopo un cambio di `RAW_FORMAT_VERSION`). I file `.ts` si eseguono direttamente con Node ≥ 22.18, senza compilazione.
 - `client/`: `npm run dev` (Vite, http://localhost:5173), `npm run build`, `npm run lint` (oxlint).
 - `server/`: `npm run dev` (Express con `node --watch`, http://localhost:3000), `npm start`.
 - Browser per Playwright: `npx playwright install chromium` (da `engine/`, serve dopo un'installazione pulita).
@@ -35,7 +35,7 @@ Il progetto completo (logica, pipeline, roadmap) è in [docs/brief.md](docs/brie
 
 ## Stack
 
-TypeScript, Node.js, Playwright (libreria), css-tree (parsing CSS), culori (colori, OKLCH, Delta E).
+TypeScript, Node.js, Playwright (libreria), css-tree (parsing CSS), culori (colori, OKLCH, Delta E; `engine/src/color.ts`).
 
 - **engine:** TypeScript eseguito direttamente da Node (i tipi vengono cancellati, `tsc` serve solo a controllarli; `erasableSyntaxOnly` e `verbatimModuleSyntax` attivi), Playwright, test con `node:test`.
 - **client:** React + TypeScript (Vite), React Router, Tailwind v4 (plugin `@tailwindcss/vite`, nessun `tailwind.config.js`).
@@ -65,6 +65,8 @@ TypeScript, Node.js, Playwright (libreria), css-tree (parsing CSS), culori (colo
 - `engine/`: la pipeline e la CLI; qui gira Playwright con Chromium headless.
 - `client/`: interfaccia web (report).
 - `server/`: API Express che usa l'engine (`POST /api/analyze`), il primo controllo SSRF (`ssrf.js`), il limite per IP (`rateLimit.js`) e serve `client/dist`.
+- `engine/src/capture.ts` → `raw.json` (schema in `engine/src/types/raw.ts`) → `engine/src/report.ts` (`reportFromRaw`, puro, offline). `analyze.ts` (`captureUrl`, `analyzeUrl`) aggiunge browser, proxy ed errori. `scrollPage.ts` scorre la pagina prima della lettura.
+- `engine/test/fixtures/`: pagine HTML sintetiche e i loro `raw.json` salvati, usati come casi di test.
 - `engine/src/readElements.ts`: l'unica lettura della pagina (stili calcolati degli elementi visibili); ogni proprietà è una funzione pura su quella lista (`backgrounds.ts`, `textColors.ts`, `borderColors.ts`, `radii.ts`, `borderWidths.ts`, `shadows.ts`, `spacing.ts`).
 - `engine/src/readStylesheets.ts`, `cssSource.ts`, `breakpoints.ts`, `tokenNames.ts`: fogli di stile già scaricati da Chromium (quindi passati dal proxy SSRF), parsing con css-tree, breakpoint e collegamento delle variabili ai valori del report (`names`).
 - `engine/src/network/`: lista degli indirizzi interni (`addresses.ts`) e proxy che filtra ogni richiesta di Chromium (`guardProxy.ts`).
