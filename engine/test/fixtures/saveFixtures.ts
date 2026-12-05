@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { collectStylesheets } from "../../src/readStylesheets.ts";
 import { capturePage } from "../../src/capture.ts";
 
-const FIXTURES = ["colors"];
+const FIXTURES = ["colors", "typography"];
 
 const browser = await chromium.launch();
 try {

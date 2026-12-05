@@ -12,13 +12,16 @@
 
 import type { PageElement } from "../readElements.ts";
 import type { ResolvedVariable } from "../tokenNames.ts";
+import type { FontFace } from "../cssSource.ts";
+import type { RenderedFont } from "../readFonts.ts";
 
 /** Version of this shape. Bump it on every change, so saved files can be recognized as outdated. */
-export const RAW_FORMAT_VERSION = 1;
+export const RAW_FORMAT_VERSION = 3;
 
 export interface RawDocument {
   meta: RawMeta;
-  /** Visible elements (width and height > 0) in document order, read after scrolling to the bottom. */
+  /** Visible elements (width and height > 0) in document order, read after scrolling to the bottom.
+   *  Each points to its closest visible ancestor (parent), with its ::before and ::after. */
   elements: PageElement[];
   /** Stylesheets that were read: files by URL, then <style> and constructed sheets (url null). */
   stylesheets: RawStylesheet[];
@@ -26,6 +29,12 @@ export interface RawDocument {
   customProperties: RawCustomProperty[];
   /** Conditions of every @media rule, as written, in source order (repeated as often as they appear). */
   mediaQueries: string[];
+  /** Computed font-size of <html>: rem values of the report are relative to it ("16px"). */
+  rootFontSize: string;
+  /** Every @font-face rule: family, weight, style and the addresses of the files (never the files). */
+  fontFaces: FontFace[];
+  /** For each font-family stack of the visible text, the fonts Chromium really drew it with. Sorted by stack. */
+  renderedFonts: RenderedFont[];
 }
 
 export interface RawMeta {

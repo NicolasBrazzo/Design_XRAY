@@ -1,6 +1,7 @@
 import type { Page } from "playwright";
 import { scrollThrough } from "./scrollPage.ts";
 import { readElements } from "./readElements.ts";
+import { readRenderedFonts, waitForFonts } from "./readFonts.ts";
 import { resolveVariables, type StylesheetCollector } from "./readStylesheets.ts";
 import { parseStylesheets } from "./cssSource.ts";
 import { RAW_FORMAT_VERSION, type RawDocument } from "./types/raw.ts";
@@ -18,13 +19,17 @@ export async function capturePage(
   requestedUrl: string,
 ): Promise<RawDocument> {
   await scrollThrough(page);
+  await waitForFonts(page);
 
   // One read of the page; every property is computed from it.
   const elements = await readElements(page);
+  // The fonts really drawn (the CSS only says which ones were asked for).
+  const renderedFonts = await readRenderedFonts(page);
+  const rootFontSize = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
 
   // The stylesheets give what computed styles lose: variable names and breakpoints.
   const sources = await stylesheets.finish();
-  const css = parseStylesheets(sources);
+  const css = parseStylesheets(sources, page.url());
   const variables = await resolveVariables(page, css.variables);
 
   return {
@@ -42,5 +47,8 @@ export async function capturePage(
       references: css.references.get(variable.name) ?? 0,
     })),
     mediaQueries: css.mediaQueries,
+    rootFontSize,
+    fontFaces: css.fontFaces,
+    renderedFonts,
   };
 }

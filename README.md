@@ -1,6 +1,6 @@
 # Design XRAY
 
-Paste the address of a public web page and see what it is actually made of: every background, text and border color used by its visible elements, counted and ranked, plus its corner radii, border widths, shadows, spacing scale and breakpoints, named after the site's own CSS variables where it has them.
+Paste the address of a public web page and see what it is actually made of: a color palette with roles (background, surface, text, muted text, border, primary), scales and the evidence behind every guess, plus its typography, corner radii, border widths, shadows, spacing scale and breakpoints, named after the site's own CSS variables where it has them.
 
 **Live demo:** [designxray.up.railway.app](https://designxray.up.railway.app/)
 
@@ -18,12 +18,17 @@ URL field (React) ──▶ POST /api/analyze (Express) ──▶ engine (Playwr
 
 1. **Client** (`client/`, React + Vite + Tailwind): sends the URL and shows the loading, error and result states.
 2. **Server** (`server/`, Express): validates the URL, refuses internal addresses, limits each IP to 10 analyses every 10 minutes and runs at most 1 analysis at once (each one launches its own browser). It also serves the built client.
-3. **Engine** (`engine/`, TypeScript run directly by Node): `analyzeUrl(url)` opens the page in headless Chromium, scrolls to the bottom so content that loads late is there too, reads `getComputedStyle` for every visible element and counts colors:
-   - **backgrounds:** elements with a solid `background-color`;
+3. **Engine** (`engine/`, TypeScript run directly by Node): `analyzeUrl(url)` opens the page in headless Chromium, scrolls to the bottom so content that loads late is there too, reads `getComputedStyle` for every visible element (and its `::before` and `::after`) and collects colors from four sources:
+   - **backgrounds:** `background-color` and the color stops of gradients;
    - **text:** only elements that contain text themselves, so inherited colors are not counted again on every container;
-   - **borders:** only the sides that are actually drawn (width > 0). An element counts once per distinct color.
+   - **borders:** only the sides that are actually drawn (width > 0);
+   - **icons:** `fill` and `stroke` of SVG shapes. An element counts once per distinct color and source.
 
-   Colors are normalized to hex with [culori](https://culorijs.org/), so `rgb(255, 0, 0)`, `rgba(255, 0, 0, 1)` and `oklch(0.628 0.2577 29.23)` count as one color. Modern formats (`oklch()`, `oklab()`, `lab()`, `color(display-p3 …)`) are read too; colors outside sRGB are brought inside by lowering their chroma in OKLCH.
+   Colors are normalized to hex with [culori](https://culorijs.org/), so `rgb(255, 0, 0)`, `rgba(255, 0, 0, 1)` and `oklch(0.628 0.2577 29.23)` count as one color. Modern formats (`oklch()`, `oklab()`, `lab()`, `color(display-p3 …)`) are read too; colors outside sRGB are brought inside by lowering their chroma in OKLCH. Then the colors become a palette:
+   - **semi-transparent colors** are composed on the stack of backgrounds behind them: `rgba(0, 0, 0, 0.1)` on white is the light gray you see;
+   - **near-identical colors** (CIEDE2000 distance under 2.5, like python.org's `#3776ab`, `#3677a9` and `#3571a3`) become one token, unless the site gave each its own variable or each covers a large area of the page;
+   - **scales:** grays (tinted ones like slate included) and hue families, ordered light to dark on steps 50…950;
+   - **roles:** background (largest visible background area), surface, text (most characters), muted text, border and primary (the saturated color most used on links and buttons). Each token carries its evidence (uses per source, area, characters, example selectors, the colors it groups) and a high, medium or low confidence with the reasons in words.
 
    From the same single read of the page, it also finds:
    - **corner radius:** values > 0, with circles and pills grouped as `full`; the three most used values become the `sm`, `md` and `lg` levels;
@@ -52,9 +57,9 @@ Playwright's `page.route()` alone is not enough: for a redirect chain it only se
 
 ## Known limits
 
-- **Counts elements, not area:** a color used on one huge hero counts the same as one used on a tiny badge.
-- **Semi-transparent colors are left out:** they would have to be blended over the real background behind them first.
-- Only the current state of the page: no `:hover`, `:focus` or dark mode. Pseudo-elements (`::before`, `::after`), `outline`, gradients and images are not read.
+- **Backgrounds behind a color follow the DOM:** an element sits on its ancestors, as in normal flow. Positioned elements that move elsewhere, `opacity`, background images and gradients (as a backdrop) are not considered when composing semi-transparent colors.
+- **Roles are guesses** from where and how much each color is used; the report says how sure each one is. Error, success and warning colors are not recognized yet.
+- Only the current state of the page: no `:hover`, `:focus` or dark mode. `outline` and images are not read.
 - Margins set to `auto` count as their computed size (for example 312px on a centered block), so they usually end up off the spacing scale.
 - One page per request, public pages only. Sites that block automated browsers return an error.
 - Cookie banners and popups are analyzed like the rest of the page.
@@ -98,9 +103,9 @@ Environment variables for the server: `PORT` (default 3000), `TRUST_PROXY` (numb
 
 One property at a time, each one finished only when it shows up in the report:
 
-1. Typography: font families and sizes.
-2. Semi-transparent colors, blended over the background behind them.
-3. Grouping similar colors by perceived distance (OKLCH, Delta E) and assigning roles (background, text, accent).
+1. Semantic colors (error, success, warning) and text/background pairs below the WCAG AA contrast.
+2. Motion: durations and easing curves.
+3. Export of the tokens (CSS variables, DTCG JSON).
 
 ## Stack
 

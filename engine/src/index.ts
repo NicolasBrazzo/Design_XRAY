@@ -5,7 +5,8 @@ export type { AnalyzeResult, AnalyzeErrorCode, AnalyzeOptions } from "./analyze.
 export { reportFromRaw } from "./report.ts";
 export { RAW_FORMAT_VERSION } from "./types/raw.ts";
 export type { RawDocument, RawMeta, RawStylesheet, RawCustomProperty } from "./types/raw.ts";
-export type { ColorCount } from "./calculateColors.ts";
+export type { ColorReport, ColorToken, ColorRole, ColorFamily, Confidence } from "./palette.ts";
+export type { ColorSource } from "./colorUses.ts";
 export type { Breakpoint } from "./breakpoints.ts";
 export { default as validateUrl } from "./utils/validateUrl.ts";
 export {

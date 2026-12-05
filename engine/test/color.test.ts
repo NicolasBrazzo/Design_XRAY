@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { colorToHex } from '../src/color.ts'
+import { colorsIn, colorToHex, deltaE, solidOn, WHITE } from '../src/color.ts'
 
 // Pure function: no browser, no network.
 
@@ -33,7 +33,7 @@ test('colors outside sRGB are brought inside, keeping the hue', () => {
   assert.match(hex ?? '', /^#ff[0-2][0-9a-f][0-2][0-9a-f]$/)
 })
 
-test('alpha 0 and partial alpha are discarded (declared limit)', () => {
+test('colorToHex discards alpha 0 and partial alpha (those go through solidOn)', () => {
   assert.equal(colorToHex('rgba(0, 0, 0, 0)'), null)
   assert.equal(colorToHex('rgba(8, 15, 29, 0.92)'), null)
   assert.equal(colorToHex('oklab(1 0 5.96046e-8 / 0.04)'), null)
@@ -43,4 +43,26 @@ test('values that are not colors return null', () => {
   assert.equal(colorToHex('not a color'), null)
   assert.equal(colorToHex('none'), null)
   assert.equal(colorToHex(''), null)
+})
+
+test('solidOn composes semi-transparent colors on the backdrop', () => {
+  assert.deepEqual(solidOn('rgba(0, 0, 0, 0.1)', WHITE), { hex: '#e6e6e6', translucent: true })
+  assert.deepEqual(solidOn('rgb(255, 0, 0)', WHITE), { hex: '#ff0000', translucent: false })
+  assert.equal(solidOn('rgba(0, 0, 0, 0)', WHITE), null)
+  assert.equal(solidOn('none', WHITE), null)
+})
+
+test('deltaE: near-identical blues of python.org are under 2.5, gray steps of Tailwind are not', () => {
+  assert.ok(deltaE('#2b5b84', '#2d618c') < 2.5)
+  assert.ok(deltaE('#3677a9', '#3571a3') < 2.5)
+  assert.ok(deltaE('#e5e7eb', '#d1d5db') > 2.5)
+  assert.ok(deltaE('#3b82f6', '#2563eb') > 2.5)
+})
+
+test('colorsIn finds the stops of a computed gradient', () => {
+  assert.deepEqual(colorsIn('linear-gradient(90deg, rgb(255, 0, 0) 0%, rgba(0, 0, 255, 0.5) 100%)'), [
+    'rgb(255, 0, 0)',
+    'rgba(0, 0, 255, 0.5)',
+  ])
+  assert.deepEqual(colorsIn('none'), [])
 })

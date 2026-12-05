@@ -12,7 +12,7 @@ export function round(value: number) {
   return Math.round(value * 100) / 100;
 }
 
-// The lengths counterpart of countColors, shared by border widths and spacing.
+// Counting of lengths, shared by border widths and spacing.
 //
 // Input: one list of lengths (px) per element, already filtered by the rules of each property.
 // An element counts once per distinct value (padding: 16px on four sides is one 16px).

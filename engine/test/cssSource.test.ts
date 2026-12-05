@@ -34,3 +34,21 @@ test("broken CSS does not throw and keeps what it can", () => {
   const { variables } = parseStylesheets([sheet(".a { color: ; } }}} :root { --ok: 1px")]);
   assert.deepEqual(variables, ["--ok"]);
 });
+
+test("reads @font-face: family without quotes, weight, absolute src, no data: URLs", () => {
+  const { fontFaces } = parseStylesheets(
+    [
+      {
+        url: "https://site.com/css/main.css",
+        text: `@font-face { font-family: "Brand Sans"; font-weight: 100 900; src: url(../fonts/brand.woff2) format("woff2"), url('data:font/woff2;base64,AAAA') format("woff2") }`,
+      },
+      sheet(`@font-face { font-family: Mono; font-style: italic; src: url("/m.woff2") }`),
+      sheet(`@font-face { src: url(x.woff2) }`),
+    ],
+    "https://site.com/page",
+  );
+  assert.deepEqual(fontFaces, [
+    { family: "Brand Sans", weight: "100 900", style: "normal", src: ["https://site.com/fonts/brand.woff2"], stylesheet: "https://site.com/css/main.css" },
+    { family: "Mono", weight: "400", style: "italic", src: ["https://site.com/m.woff2"], stylesheet: null },
+  ]);
+});

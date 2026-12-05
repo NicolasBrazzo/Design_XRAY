@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      /* A web font that never loads (.invalid has no DNS): the text falls back to Arial. */
+      @font-face {
+        font-family: "Brand Sans";
+        src: url("https://fonts.example.invalid/brand.woff2") format("woff2");
+        font-weight: 400 700;
+      }
+      :root {
+        --text-lg: 1.25rem;
+      }
+      body { margin: 0; font-family: "Brand Sans", Arial, sans-serif; font-size: 16px; line-height: 24px; }
+      h1, h2, h3 { font-family: Georgia, serif; font-weight: 700; margin: 0; }
+      /* A 1.25 scale: 12.8, 16, 20, 25, 31.25. */
+      h1 { font-size: 31.25px; line-height: 36px; letter-spacing: -0.5px; }
+      h2 { font-size: 25px; line-height: 32px; }
+      h3 { font-size: var(--text-lg); line-height: 28px; }
+      .caption { font-size: 12.8px; line-height: normal; }
+    </style>
+  </head>
+  <body>
+    <h1>The main title of the page</h1>
+    <h2>A section</h2>
+    <p>The body text is the longest text of the page, so it decides the body style and the body font.</p>
+    <h2>Another section</h2>
+    <p>A second paragraph, in the same style as the first one, with some more words in it.</p>
+    <h3><span>A title inside a span</span></h3>
+    <p>A third paragraph.</p>
+    <p class="caption">Caption one</p>
+    <p class="caption">Caption two</p>
+  </body>
+</html>

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { analyze, ApiError } from '../api.ts'
-import type { AnalyzeResult, ColorCount } from '../types.ts'
-import ColorSection from '../components/ColorSection.tsx'
+import type { AnalyzeResult, ColorSource, ColorToken } from '../types.ts'
+import PaletteSection from '../components/PaletteSection.tsx'
+import TypographySection from '../components/TypographySection.tsx'
 import { BorderWidthSection, RadiusSection } from '../components/ShapeSections.tsx'
 import ShadowSection from '../components/ShadowSection.tsx'
 import SpacingSection from '../components/SpacingSection.tsx'
@@ -30,7 +31,7 @@ const ERRORS_WITH_DETAILS = new Set(['HTTP_ERROR', 'UNKNOWN'])
 const UNKNOWN_ERROR = { title: 'The analysis failed', hint: 'Something unexpected went wrong. Try again.', retry: true }
 
 const LIMITS =
-  'Counts elements, not the area they cover. Semi-transparent colors are left out. Margins set to auto count as their computed size. Hover, focus and dark mode are not analyzed. Names come from the CSS variables declared for the whole page, not from those set only inside a theme or a component.'
+  'Semi-transparent colors are composed on the solid backgrounds behind them; opacity and background images are not considered, and gradients count with their color stops. Margins set to auto count as their computed size. Hover, focus and dark mode are not analyzed. System fonts change with the device: the report names the one the site asks for. Names come from the CSS variables declared for the whole page, not from those set only inside a theme or a component.'
 
 export default function Results() {
   const [params] = useSearchParams()
@@ -106,7 +107,7 @@ function Analysis({ url, onRetry }: { url: string; onRetry: () => void }) {
   }
 
   const { result } = state
-  const total = result.backgrounds.length + result.textColors.length + result.borderColors.length
+  const { tokens, distinct } = result.colors
 
   return (
     <main>
@@ -115,14 +116,14 @@ function Analysis({ url, onRetry }: { url: string; onRetry: () => void }) {
       <Exposure result={result} />
 
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
-        {total} distinct {total === 1 ? 'color' : 'colors'} across the three groups, then corner radius,
-        border widths, shadows, spacing and breakpoints. Where the site has a CSS variable for a value, its name is
-        shown above it. {LIMITS} Click a value to copy it.
+        {distinct} distinct {distinct === 1 ? 'color' : 'colors'} grouped into {tokens.length}{' '}
+        {tokens.length === 1 ? 'token' : 'tokens'}, with roles and scales, then typography, corner radius, border
+        widths, shadows, spacing and breakpoints. Where the site has a CSS variable for a value, its name is shown above
+        it. {LIMITS} Click a color for its evidence, any other value to copy it.
       </p>
 
-      <ColorSection title="Backgrounds" colors={result.backgrounds} unit="element" emptyText="No element has a solid background." />
-      <ColorSection title="Text" colors={result.textColors} unit="text element" emptyText="No visible text on the page." />
-      <ColorSection title="Borders" colors={result.borderColors} unit="border" emptyText="No element has a visible border." />
+      <PaletteSection colors={result.colors} />
+      <TypographySection typography={result.typography} />
       <RadiusSection radii={result.radii} />
       <BorderWidthSection widths={result.borderWidths} />
       <ShadowSection shadows={result.shadows} />
@@ -138,20 +139,29 @@ function Analysis({ url, onRetry }: { url: string; onRetry: () => void }) {
   )
 }
 
+const BANDS: [string, ColorSource][] = [
+  ['Backgrounds', 'background'],
+  ['Text', 'text'],
+  ['Borders', 'border'],
+  ['Icons', 'icon'],
+]
+
 /**
- * The radiograph: one band per group, each color as wide as its count. The whole palette at a
- * glance, before the details below.
+ * The radiograph: one band per source, each token as wide as its uses there. The whole palette
+ * at a glance, before the details below. The icons band only when the page has SVG icons.
  */
 function Exposure({ result }: { result: AnalyzeResult }) {
-  const bands: [string, ColorCount[]][] = [
-    ['Backgrounds', result.backgrounds],
-    ['Text', result.textColors],
-    ['Borders', result.borderColors],
-  ]
+  const { tokens } = result.colors
+  const bands: [string, ColorSource, ColorToken[]][] = BANDS.map(([label, source]) => [
+    label,
+    source,
+    tokens.filter((token) => token.usage[source] > 0),
+  ])
+  const shown = bands.filter(([, source, colors]) => source !== 'icon' || colors.length > 0)
   return (
-    <figure className="mt-10" aria-label="Overview of the three palettes">
+    <figure className="mt-10" aria-label="Overview of the palette, by where the colors are used">
       <div className="overflow-hidden rounded-lg bg-paper ring-1 ring-rule">
-        {bands.map(([label, colors]) => (
+        {shown.map(([label, source, colors]) => (
           <div key={label} className="flex h-14 border-b border-rule last:border-b-0 sm:h-20">
             <span className="flex w-28 shrink-0 items-center px-4 text-sm font-medium sm:w-36">{label}</span>
             {colors.length === 0 ? (
@@ -161,9 +171,9 @@ function Exposure({ result }: { result: AnalyzeResult }) {
                 {colors.map((color) => (
                   <div
                     key={color.hex}
-                    title={`${color.hex} · ${color.count}`}
+                    title={`${color.names[0] ?? color.name} · ${color.hex} · ${color.usage[source]}`}
                     className="min-w-0.5 basis-0"
-                    style={{ flexGrow: color.count, backgroundColor: color.hex }}
+                    style={{ flexGrow: color.usage[source], backgroundColor: color.hex }}
                   />
                 ))}
               </div>

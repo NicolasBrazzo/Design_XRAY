@@ -1,7 +1,6 @@
 import { colorToHex } from "./color.ts";
 import { parsePx, type LengthCount } from "./countLengths.ts";
 import { layerCss, parseBoxShadow, type ShadowCount } from "./shadows.ts";
-import type { ColorCount } from "./calculateColors.ts";
 import type { RadiusCount } from "./radii.ts";
 import type { AnalyzeResult } from "./report.ts";
 
@@ -35,6 +34,9 @@ const LENGTH_HINTS = {
   spacing: (name: string) =>
     /spac|gap|gutter|pad|margin|inset|size/i.test(name) && !/font|text|line|leading|tracking|icon|radius/i.test(name),
   borderWidth: (name: string) => /border|stroke|outline|hairline/i.test(name) && !/radius|color/i.test(name),
+  // --font-size-lg, --text-xl (Tailwind v4), --fs-2; not --text-xl--line-height.
+  fontSize: (name: string) =>
+    /font-?size|(^--|-)(text|fs)(-|$)/i.test(name) && !/line-height|leading|tracking|letter|weight|color|shadow/i.test(name),
 };
 
 function push<K>(map: Map<K, string[]>, key: K, name: string) {
@@ -73,11 +75,11 @@ export function variableIndex(
   return index;
 }
 
-export type NamedReport = Pick<AnalyzeResult, "backgrounds" | "textColors" | "borderColors" | "radii" | "borderWidths" | "shadows" | "spacing">;
+/** Colors are not here: paletteOf names them while grouping. */
+export type NamedReport = Pick<AnalyzeResult, "typography" | "radii" | "borderWidths" | "shadows" | "spacing">;
 
 /** A copy of the report where every value carries the names of the site's variables that hold it. */
 export function nameTokens<T extends NamedReport>(result: T, index: VariableIndex): T {
-  const color = (c: ColorCount): ColorCount => ({ ...c, names: index.colors.get(c.hex) ?? [] });
   const lengthNames = (px: number, hint: (name: string) => boolean) =>
     (index.lengths.get(px) ?? []).filter(hint);
   const length = (hint: (name: string) => boolean) => (l: LengthCount): LengthCount => ({
@@ -99,9 +101,10 @@ export function nameTokens<T extends NamedReport>(result: T, index: VariableInde
 
   return {
     ...result,
-    backgrounds: result.backgrounds.map(color),
-    textColors: result.textColors.map(color),
-    borderColors: result.borderColors.map(color),
+    typography: {
+      ...result.typography,
+      sizes: result.typography.sizes.map((size) => ({ ...size, names: lengthNames(size.px, LENGTH_HINTS.fontSize) })),
+    },
     radii: result.radii.map(radius),
     borderWidths: result.borderWidths.map(length(LENGTH_HINTS.borderWidth)),
     shadows: {

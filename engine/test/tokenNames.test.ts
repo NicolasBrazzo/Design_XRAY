@@ -7,23 +7,26 @@ function variable(name: string, values: Partial<ResolvedVariable>): ResolvedVari
 }
 
 const empty: NamedReport = {
-  backgrounds: [],
-  textColors: [],
-  borderColors: [],
+  typography: {
+    rootFontSize: 16,
+    fonts: [],
+    headings: null,
+    body: null,
+    code: null,
+    sizes: [],
+    scale: { base: null, ratio: null, share: 0 },
+    styles: [],
+  },
   radii: [],
   borderWidths: [],
   shadows: { levels: [], other: [] },
   spacing: { base: null, baseShare: 0, scale: [], offScale: [] },
 };
 
-test("a color takes the names of the variables with the same hex", () => {
+test("a color variable is indexed by its hex (the palette reads the names from here)", () => {
   const index = variableIndex([variable("--brand", { color: "rgb(99, 91, 255)" })], new Map());
-  const result = nameTokens<NamedReport>(
-    { ...empty, backgrounds: [{ color: "rgb(99, 91, 255)", hex: "#635bff", count: 3 }, { color: "rgb(0, 0, 0)", hex: "#000000", count: 1 }] },
-    index,
-  );
-  assert.deepEqual(result.backgrounds[0].names, ["--brand"]);
-  assert.deepEqual(result.backgrounds[1].names, []);
+  assert.deepEqual(index.colors.get("#635bff"), ["--brand"]);
+  assert.equal(index.colors.get("#000000"), undefined);
 });
 
 test("the variable used most in the rules comes first, then by name", () => {
@@ -97,4 +100,21 @@ test("zero, percentages and transparent colors are not indexed", () => {
   );
   assert.equal(index.lengths.size, 0);
   assert.equal(index.colors.size, 0);
+});
+
+test("font sizes take only variables named as font sizes", () => {
+  const index = variableIndex(
+    [
+      variable("--text-xl", { length: "20px" }),
+      variable("--text-xl--line-height", { length: "20px" }),
+      variable("--spacing-5", { length: "20px" }),
+      variable("--font-size-lg", { length: "20px" }),
+    ],
+    new Map(),
+  );
+  const result = nameTokens<NamedReport>(
+    { ...empty, typography: { ...empty.typography, sizes: [{ px: 20, count: 1, rem: 1.25, step: null }] } },
+    index,
+  );
+  assert.deepEqual(result.typography.sizes[0].names, ["--font-size-lg", "--text-xl"]);
 });

@@ -13,6 +13,10 @@
       .see-through { background: rgba(0, 0, 0, 0.5); }
       .frame { border: 2px solid oklch(0.7 0.15 250); }
       .ink { color: var(--ink); }
+      .fade { background: linear-gradient(90deg, rgb(255, 0, 0), rgb(255, 200, 0)); }
+      .link { color: rgb(37, 99, 235); }
+      .link-near { color: rgb(38, 100, 233); }
+      .note::before { content: "★ "; color: rgb(220, 38, 38); }
       @media (min-width: 768px) {
         .frame { border-width: 3px; }
       }
@@ -25,5 +29,9 @@
     <div class="box frame"></div>
     <p class="ink">Text in lab()</p>
     <p>Text in rgb()</p>
+    <div class="box fade"></div>
+    <p><a href="#" class="link">A link</a> and <a href="#" class="link-near">a nearly identical one</a></p>
+    <svg width="16" height="16"><path d="M0 0h16v16H0z" fill="rgb(22, 163, 74)" /></svg>
+    <p class="note">A note with a star drawn by ::before</p>
   </body>
 </html>

@@ -72,7 +72,7 @@ function rejectsWith(promise: Promise<unknown>, code: string) {
 
 test("an allowed page is analyzed through the proxy", async () => {
   const result = await analyzeUrl(`${siteUrl}/`, { isAllowedAddress: policy });
-  assert.ok(result.backgrounds.some((entry) => entry.hex === "#ff0000"));
+  assert.ok(result.colors.tokens.some((token) => token.hex === "#ff0000"));
 });
 
 test("a page on a blocked address rejects with BLOCKED_URL", async () => {
@@ -90,7 +90,7 @@ test("a redirect to a blocked address rejects with BLOCKED_URL", async () => {
 test("a sub-resource on a blocked address is not loaded, the analysis goes on", async () => {
   internalHits = [];
   const result = await analyzeUrl(`${siteUrl}/image`, { isAllowedAddress: policy });
-  assert.ok(result.backgrounds.some((entry) => entry.hex === "#ff0000"));
+  assert.ok(result.colors.tokens.some((token) => token.hex === "#ff0000"));
   assert.deepEqual(internalHits, []);
 });
 
@@ -98,7 +98,7 @@ test("stylesheets come through the proxy: a blocked one is not loaded, an allowe
   internalHits = [];
   const result = await analyzeUrl(`${siteUrl}/stylesheets`, { isAllowedAddress: policy });
   assert.deepEqual(internalHits, []);
-  const red = result.backgrounds.find((entry) => entry.hex === "#ff0000");
+  const red = result.colors.tokens.find((token) => token.hex === "#ff0000");
   assert.deepEqual(red?.names, ["--brand"]);
   assert.deepEqual(result.breakpoints, [{ px: 768, queries: ["min"], count: 1 }]);
   assert.deepEqual(result.css, { stylesheets: 1, variables: 1 });
